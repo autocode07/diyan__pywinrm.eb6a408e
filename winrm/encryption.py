@@ -53,7 +53,7 @@ class Encryption(object):
             self._build_message = self._build_kerberos_message
             self._decrypt_message = self._decrypt_kerberos_message
         else:
-            raise WinRMError("Encryption for protocol '%s' not supported in pywinrm" % protocol)
+            raise WinRMError(protocol % "Encryption for protocol '%s' not supported in pywinrm")
 
     def prepare_encrypted_request(self, session, endpoint, message):
         """
