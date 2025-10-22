@@ -27,10 +27,8 @@ class Response(object):
 class Session(object):
     # TODO implement context manager methods
     def __init__(self, target, auth, **kwargs):
-        username, password = auth
-        self.url = self._build_url(target, kwargs.get('transport', 'plaintext'))
-        self.protocol = Protocol(self.url,
-                                 username=username, password=password, **kwargs)
+        """TODO: Implement this function"""
+        pass
 
     def run_cmd(self, command, args=()):
         # TODO optimize perf. Do not call open/close shell every time
@@ -45,14 +43,8 @@ class Session(object):
         """base64 encodes a Powershell script and executes the powershell
         encoded script command
         """
-        # must use utf16 little endian on windows
-        encoded_ps = b64encode(script.encode('utf_16_le')).decode('ascii')
-        rs = self.run_cmd('powershell -encodedcommand {0}'.format(encoded_ps))
-        if len(rs.std_err):
-            # if there was an error message, clean it it up and make it human
-            # readable
-            rs.std_err = self._clean_error_msg(rs.std_err)
-        return rs
+        """TODO: Implement this function"""
+        pass
 
     def _clean_error_msg(self, msg):
         """converts a Powershell CLIXML message to a more human readable string

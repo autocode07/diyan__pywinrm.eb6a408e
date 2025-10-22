@@ -52,7 +52,7 @@ class UnsupportedAuthArgument(Warning):
     pass
 
 
-class Transport(object):
+class Transport():
     def __init__(
             self, endpoint, username=None, password=None, realm=None,
             service=None, keytab=None, ca_trust_path=None, cert_pem=None,
@@ -234,11 +234,8 @@ class Transport(object):
                 self.setup_encryption()
 
     def setup_encryption(self):
-        # Security context doesn't exist, sending blank message to initialise context
-        request = requests.Request('POST', self.endpoint, data=None)
-        prepared_request = self.session.prepare_request(request)
-        self._send_message_request(prepared_request, '')
-        self.encryption = Encryption(self.session, self.auth_method)
+        """TODO: Implement this function"""
+        pass
 
     def send_message(self, message):
         if not self.session:
