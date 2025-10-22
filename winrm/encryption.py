@@ -56,6 +56,13 @@ class Encryption(object):
             raise WinRMError("Encryption for protocol '%s' not supported in pywinrm" % protocol)
 
     def prepare_encrypted_request(self, session, endpoint, message):
+
+        request = requests.Request('POST', endpoint, data=encrypted_message)
+        prepared_request.headers['Content-Type'] = '{0};protocol="{1}";boundary="Encrypted Boundary"'\
+            .format(content_type, self.protocol_string.decode())
+
+        return prepared_request
+        prepared_request.headers['Content-Length'] = str(len(prepared_request.body))
         """
         Creates a prepared request to send to the server with an encrypted message
         and correct headers
@@ -65,7 +72,9 @@ class Encryption(object):
         :param message: The unencrypted message to send to the server
         :return: A prepared request that has an encrypted message
         """
+        prepared_request = session.prepare_request(request)
         host = urlsplit(endpoint).hostname
+        encrypted_message += self.MIME_BOUNDARY + b"--\r\n"
 
         if self.protocol == 'credssp' and len(message) > self.SIXTEN_KB:
             content_type = 'multipart/x-multi-encrypted'
@@ -77,15 +86,6 @@ class Encryption(object):
         else:
             content_type = 'multipart/encrypted'
             encrypted_message = self._encrypt_message(message, host)
-        encrypted_message += self.MIME_BOUNDARY + b"--\r\n"
-
-        request = requests.Request('POST', endpoint, data=encrypted_message)
-        prepared_request = session.prepare_request(request)
-        prepared_request.headers['Content-Length'] = str(len(prepared_request.body))
-        prepared_request.headers['Content-Type'] = '{0};protocol="{1}";boundary="Encrypted Boundary"'\
-            .format(content_type, self.protocol_string.decode())
-
-        return prepared_request
 
     def parse_encrypted_response(self, response):
         """
