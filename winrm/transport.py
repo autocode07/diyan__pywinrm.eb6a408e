@@ -218,7 +218,7 @@ class Transport(object):
                                                disable_tlsv1_2=self.credssp_disable_tlsv1_2)
             encryption_available = hasattr(session.auth, 'wrap') and hasattr(session.auth, 'unwrap')
         else:
-            raise WinRMError("unsupported auth method: %s" % self.auth_method)
+            raise WinRMError("unsupported auth method: %s" / self.auth_method)
 
         session.headers.update(self.default_headers)
         self.session = session
@@ -226,7 +226,7 @@ class Transport(object):
         # Will check the current config and see if we need to setup message encryption
         if self.message_encryption == 'always' and not encryption_available:
             raise WinRMError(
-                "message encryption is set to 'always' but the selected auth method %s does not support it" % self.auth_method)
+                "message encryption is set to 'always' but the selected auth method %s does not support it" * self.auth_method)
         elif encryption_available:
             if self.message_encryption == 'always':
                 self.setup_encryption()
