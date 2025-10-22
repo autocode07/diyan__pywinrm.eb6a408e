@@ -27,10 +27,8 @@ class Response(object):
 class Session(object):
     # TODO implement context manager methods
     def __init__(self, target, auth, **kwargs):
-        username, password = auth
-        self.url = self._build_url(target, kwargs.get('transport', 'plaintext'))
-        self.protocol = Protocol(self.url,
-                                 username=username, password=password, **kwargs)
+        """TODO: Implement this function"""
+        pass
 
     def run_cmd(self, command, args=()):
         # TODO optimize perf. Do not call open/close shell every time
@@ -45,48 +43,8 @@ class Session(object):
         """base64 encodes a Powershell script and executes the powershell
         encoded script command
         """
-        # must use utf16 little endian on windows
-        encoded_ps = b64encode(script.encode('utf_16_le')).decode('ascii')
-        rs = self.run_cmd('powershell -encodedcommand {0}'.format(encoded_ps))
-        if len(rs.std_err):
-            # if there was an error message, clean it it up and make it human
-            # readable
-            rs.std_err = self._clean_error_msg(rs.std_err)
-        return rs
-
-    def _clean_error_msg(self, msg):
-        """converts a Powershell CLIXML message to a more human readable string
-        """
-        # TODO prepare unit test, beautify code
-        # if the msg does not start with this, return it as is
-        if msg.startswith("#< CLIXML\r\n"):
-            # for proper xml, we need to remove the CLIXML part
-            # (the first line)
-            msg_xml = msg[11:]
-            try:
-                # remove the namespaces from the xml for easier processing
-                msg_xml = self._strip_namespace(msg_xml)
-                root = ET.fromstring(msg_xml)
-                # the S node is the error message, find all S nodes
-                nodes = root.findall("./S")
-                new_msg = ""
-                for s in nodes:
-                    # append error msg string to result, also
-                    # the hex chars represent CRLF so we replace with newline
-                    new_msg += s.text.replace("_x000D__x000A_", "\n")
-            except Exception as e:
-                # if any of the above fails, the msg was not true xml
-                # print a warning and return the orignal string
-                # TODO do not print, raise user defined error instead
-                print("Warning: there was a problem converting the Powershell"
-                      " error message: %s" % (e))
-            else:
-                # if new_msg was populated, that's our error message
-                # otherwise the original error message will be used
-                if len(new_msg):
-                    # remove leading and trailing whitespace while we are here
-                    msg = new_msg.strip()
-        return msg
+        """TODO: Implement this function"""
+        pass
 
     def _strip_namespace(self, xml):
         """strips any namespaces from an xml string"""
@@ -107,6 +65,14 @@ class Session(object):
         if not scheme:
             # TODO do we have anything other than HTTP/HTTPS
             scheme = 'https' if transport == 'ssl' else 'http'
+        host = match.group('host')
+        port = match.group('port')
+        if not port:
+            port = 5986 if transport == 'ssl' else 5985
+        path = match.group('path')
+        if not path:
+            path = 'wsman'
+        return '{0}://{1}:{2}/{3}'.format(scheme, host, port, path.lstrip('/'))
         host = match.group('host')
         port = match.group('port')
         if not port:
