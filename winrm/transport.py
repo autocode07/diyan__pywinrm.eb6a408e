@@ -109,11 +109,7 @@ class Transport(object):
 
         # if we're explicitly ignoring validation, try to suppress InsecureRequestWarning, since the user opted-in
         if self.server_cert_validation == 'ignore':
-            try:
-                from requests.packages.urllib3.exceptions import InsecureRequestWarning
-                warnings.simplefilter('ignore', category=InsecureRequestWarning)
-            except: pass # oh well, we tried...
-            
+        
             try:
                 from urllib3.exceptions import InsecureRequestWarning
                 warnings.simplefilter('ignore', category=InsecureRequestWarning)
