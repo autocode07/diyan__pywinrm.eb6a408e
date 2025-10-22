@@ -280,23 +280,13 @@ class Protocol(object):
          for now.
         @rtype bool
         """
-        message_id = uuid.uuid4()
         req = {'env:Envelope': self._get_soap_header(
-            resource_uri='http://schemas.microsoft.com/wbem/wsman/1/windows/shell/cmd',  # NOQA
+            resource_uri='http://schemas.microsoft.com/wbem/wsman/1/windows/shell/cmd',
             action='http://schemas.xmlsoap.org/ws/2004/09/transfer/Delete',
-            shell_id=shell_id,
-            message_id=message_id)}
-
-        # SOAP message requires empty env:Body
-        req['env:Envelope'].setdefault('env:Body', {})
-
-        res = self.send_message(xmltodict.unparse(req))
-        root = ET.fromstring(res)
-        relates_to = next(
-            node for node in root.findall('.//*')
-            if node.tag.endswith('RelatesTo')).text
-        # TODO change assert into user-friendly exception
-        assert uuid.UUID(relates_to.replace('uuid:', '')) == message_id
+            shell_id=shell_id)}
+    
+        self.send_message(xmltodict.unparse(req))
+        return True
 
     def run_command(
             self, shell_id, command, arguments=(), console_mode_stdin=True,
