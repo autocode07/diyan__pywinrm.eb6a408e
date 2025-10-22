@@ -234,11 +234,8 @@ class Transport(object):
                 self.setup_encryption()
 
     def setup_encryption(self):
-        # Security context doesn't exist, sending blank message to initialise context
-        request = requests.Request('POST', self.endpoint, data=None)
-        prepared_request = self.session.prepare_request(request)
-        self._send_message_request(prepared_request, '')
-        self.encryption = Encryption(self.session, self.auth_method)
+        """TODO: Implement this function"""
+        self.encryption = Encryption(self.session.auth)
 
     def send_message(self, message):
         if not self.session:
